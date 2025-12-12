@@ -1,0 +1,3219 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Mini Royale 27.0 - UX Aprimorada</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@700;800&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        /* --- RESET & FONT --- */
+
+        body { 
+
+            margin: 0; 
+
+            overflow: hidden; 
+
+            background: #1a1a2e; /* Fundo mais escuro */
+
+            font-family: 'Roboto', sans-serif; 
+
+            touch-action: none; 
+
+            user-select: none; 
+
+        }
+
+        canvas { 
+
+            display: block; 
+
+            background: #5d9e46; 
+
+            margin: 0 auto; 
+
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.7); 
+
+            border-radius: 10px; /* Borda leve no canvas */
+
+        }
+
+        #game-container { 
+
+            position: relative; 
+
+            width: 100%; 
+
+            height: 100vh; 
+
+        }
+
+        
+
+        /* --- MENUS GERAIS --- */
+
+        .full-screen-menu {
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: 0; 
+
+            right: 0; 
+
+            bottom: 0;
+
+            background: rgba(0, 0, 0, 0.95); 
+
+            color: white;
+
+            display: flex; 
+
+            flex-direction: column; 
+
+            align-items: center; 
+
+            justify-content: center;
+
+            padding: 20px; 
+
+            text-align: center; 
+
+            z-index: 20;
+
+            display: none; 
+
+            font-family: 'Clash Display', sans-serif;
+
+        }
+
+        
+
+        /* HOME SCREEN */
+
+        #home-screen { 
+
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1d 100%); 
+
+        }
+
+        #home-screen h1 { 
+
+            color: #ffd700; 
+
+            font-size: 48px; 
+
+            margin-bottom: 5px;
+
+            text-shadow: 0 4px #8b008b;
+
+        }
+
+        .trophy-display { 
+
+            font-size: 36px; 
+
+            margin: 10px 0; 
+
+            font-weight: 800; 
+
+            color: #fff; 
+
+            text-shadow: 0 2px #333;
+
+        }
+
+        .arena-display { 
+
+            font-size: 24px; 
+
+            color: #bbb; 
+
+            margin-bottom: 40px; 
+
+            font-weight: 700;
+
+        }
+
+        
+
+        /* BOTÕES GERAIS */
+
+        .full-screen-menu button {
+
+            padding: 15px 30px; 
+
+            font-size: 24px; 
+
+            font-weight: bold;
+
+            background: #e62020; 
+
+            color: white; 
+
+            border: 3px solid #ffaa00; 
+
+            border-radius: 10px; 
+
+            cursor: pointer;
+
+            transition: all 0.15s ease; 
+
+            box-shadow: 0 6px 0 #9f1616;
+
+            margin-bottom: 15px;
+
+        }
+
+        .full-screen-menu button:hover {
+
+            background: #ff3333;
+
+        }
+
+        .full-screen-menu button:active { 
+
+            transform: translateY(6px); 
+
+            box-shadow: none; 
+
+        }
+
+        
+
+        /* BOTÃO DECK */
+
+        #home-screen button:nth-child(3) {
+
+            font-size: 18px; 
+
+            padding: 10px 20px; 
+
+            background: #007bff; 
+
+            border: 3px solid #6cd9ff;
+
+            box-shadow: 0 5px 0 #004d9c;
+
+        }
+
+        #home-screen button:nth-child(3):active {
+
+            transform: translateY(5px);
+
+            box-shadow: none;
+
+        }
+
+        /* --- DECK BUILDER --- */
+
+        #deck-builder { 
+
+            background: linear-gradient(135deg, #0e0e1a 0%, #202030 100%); 
+
+        }
+
+        #deck-builder h2 {
+
+            color: #ffaa00;
+
+            text-shadow: 0 2px #444;
+
+        }
+
+        #available-cards-container { 
+
+            max-height: 45vh; /* ESPAÇO OTIMIZADO PARA O DECK BUILDER */
+
+            overflow-y: auto; 
+
+            padding: 15px; 
+
+            border: 3px solid #333; 
+
+            border-radius: 15px; 
+
+            margin-bottom: 20px; 
+
+            background: #282840;
+
+            width: 90%;
+
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+
+        }
+
+        
+
+        /* --- CARD STYLES (HUD & BUILDER) --- */
+
+        .card, .deck-card {
+
+            width: 80px; 
+
+            height: 110px; 
+
+            background: linear-gradient(to bottom right, #f8f8f8, #e0e0e0);
+
+            border-radius: 12px;
+
+            position: relative; 
+
+            cursor: pointer; 
+
+            border: 4px solid #a0a0a0;
+
+            display: flex; 
+
+            flex-direction: column; 
+
+            align-items: center; 
+
+            justify-content: center;
+
+            transition: transform 0.1s, border-color 0.1s; 
+
+            box-shadow: 0 5px 0 #333;
+
+            font-family: 'Roboto', sans-serif;
+
+            margin: 5px;
+
+        }
+
+        
+
+        /* Ajuste para o Card Builder */
+
+        .deck-card { 
+
+            width: 90px;
+
+            height: 120px;
+
+            margin: 8px; /* Mais espaço para ver */
+
+        }
+
+        
+
+        .card:active, .deck-card:active { 
+
+            transform: translateY(5px); 
+
+            box-shadow: none; 
+
+            border-color: #ffaa00; 
+
+        }
+
+        .card.disabled, .deck-card.disabled { 
+
+            opacity: 0.6; 
+
+            pointer-events: none; 
+
+            filter: grayscale(100%); 
+
+        }
+
+        .card.selected, .deck-card.selected { 
+
+            border-color: #00ffff; 
+
+            box-shadow: 0 5px 0 #005f5f; 
+
+            background: linear-gradient(to bottom right, #e0ffff, #b3ffff);
+
+        }
+
+        .icon { 
+
+            font-size: 40px; /* Ícone maior */
+
+            margin-bottom: 5px; 
+
+            text-shadow: 1px 1px #000;
+
+        }
+
+        .name { 
+
+            font-size: 11px; /* Nome um pouco maior */
+
+            font-weight: 700; 
+
+            text-transform: uppercase; 
+
+            color: #333; 
+
+            text-align: center; 
+
+            padding: 0 2px;
+
+        }
+
+        .cost {
+
+            position: absolute; 
+
+            top: -10px; 
+
+            right: -10px; 
+
+            background: #8b008b; 
+
+            color: white;
+
+            width: 30px; /* Custo maior */
+
+            height: 30px; 
+
+            border-radius: 50%; 
+
+            border: 3px solid #ffd700;
+
+            display: flex; 
+
+            align-items: center; 
+
+            justify-content: center; 
+
+            font-weight: bold; 
+
+            font-size: 18px; /* Fonte maior */
+
+            box-shadow: 0 2px 5px black;
+
+        }
+
+        
+
+        /* --- HUD (Em Jogo) --- */
+
+        #hud {
+
+            position: absolute; 
+
+            bottom: 0; 
+
+            left: 0; 
+
+            right: 0; 
+
+            height: 140px;
+
+            background: #111; 
+
+            border-top: 5px solid #222;
+
+            display: flex; 
+
+            align-items: center; 
+
+            justify-content: center; 
+
+            gap: 5px; 
+
+            padding-bottom: 10px;
+
+            box-sizing: border-box;
+
+            display: none; 
+
+        }
+
+        
+
+        /* Elixir Display */
+
+        #elixir-display {
+
+            position: absolute; 
+
+            bottom: 150px; 
+
+            left: 10px; 
+
+            background: rgba(0,0,0,0.8); 
+
+            padding: 10px 20px; 
+
+            border-radius: 25px;
+
+            color: #d0f; 
+
+            font-weight: 900; 
+
+            font-size: 24px; 
+
+            border: 3px solid #d0f;
+
+            box-shadow: 0 4px 10px black;
+
+            pointer-events: none;
+
+            transition: all 0.2s;
+
+        }
+
+        #elixir-display.leaking {
+
+            color: #ff0000; 
+
+            border-color: #ff0000;
+
+            animation: pulse-leak 0.5s infinite alternate;
+
+        }
+
+        @keyframes pulse-leak {
+
+            0% { transform: scale(1); }
+
+            100% { transform: scale(1.05); }
+
+        }
+
+        #elixir-display.double-elixir {
+
+            background: rgba(208, 0, 255, 0.9);
+
+            border-color: #fff;
+
+            color: white;
+
+        }
+
+        /* Timer */
+
+        #timer-display {
+
+            position: absolute; 
+
+            top: 10px; 
+
+            left: 50%; 
+
+            transform: translateX(-50%);
+
+            background: rgba(0,0,0,0.7); 
+
+            padding: 8px 20px; 
+
+            border-radius: 25px;
+
+            color: #fff; 
+
+            font-weight: bold; 
+
+            font-size: 22px;
+
+            z-index: 10;
+
+            border: 2px solid #fff;
+
+        }
+
+        /* Next Card Display */
+
+        #next-card {
+
+            position: absolute; 
+
+            bottom: 15px; 
+
+            right: 10px; 
+
+            width: 80px; 
+
+            height: 110px; 
+
+            background: rgba(0,0,0,0.5); 
+
+            border-radius: 12px; 
+
+            text-align: center; 
+
+            color: white; 
+
+            padding-top: 5px; 
+
+            font-size: 10px;
+
+            border: 3px solid #444;
+
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+        #next-card .icon {
+
+            font-size: 36px;
+
+        }
+
+        #next-card .name {
+
+            font-size: 10px;
+
+            color: white;
+
+        }
+
+        
+
+        /* --- TELA FINAL DE JOGO (NOVA UX) --- */
+
+        #end-screen {
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: 0; 
+
+            right: 0; 
+
+            bottom: 0;
+
+            background: rgba(0, 0, 0, 0.9); 
+
+            color: white;
+
+            display: none; 
+
+            flex-direction: column; 
+
+            align-items: center; 
+
+            justify-content: center;
+
+            padding: 20px; 
+
+            text-align: center; 
+
+            z-index: 30; /* Acima de tudo */
+
+            font-family: 'Clash Display', sans-serif;
+
+        }
+
+        #end-screen h1 {
+
+             font-size: 60px;
+
+             text-shadow: 0 5px #333;
+
+        }
+
+        #trophy-change-msg {
+
+             font-size: 30px; 
+
+             margin: 20px 0 40px 0;
+
+             font-weight: 800;
+
+        }
+
+        #end-screen .restart-button {
+
+            padding: 20px 40px;
+
+            font-size: 28px;
+
+            background: #28a745; 
+
+            border: 4px solid #fff; 
+
+            border-radius: 15px;
+
+            box-shadow: 0 8px 0 #188c32;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div id="game-container">
+
+    <div id="home-screen" class="full-screen-menu">
+
+        <h1>Mini Royale</h1>
+
+        <div id="arena-visual"></div> 
+
+        <div class="trophy-display" id="player-trophies">🏆 0</div>
+
+        <div class="arena-display" id="current-arena">ARENA 1: Treinamento</div>
+
+        <button onclick="goToBattleMenu()">
+
+            BUSCAR BATALHA
+
+        </button>
+
+        <button onclick="goToDeckBuilder()">
+
+            Editar Deck
+
+        </button>
+
+    </div>
+
+    <div id="battle-menu" class="full-screen-menu">
+
+        <h2>Pronto para Batalhar?</h2>
+
+        <p>Você vai enfrentar um adversário na <span id="enemy-arena-name" style="color: #ffaa00; font-weight: bold;"></span></p>
+
+        <button id="battle-button" onclick="goToDeckBuilder(true)" style="background: linear-gradient(to bottom, #4CAF50, #2E8B57); border: 3px solid #fff; box-shadow: 0 8px #0d4e13;">
+
+            BUSCAR BATALHA!
+
+        </button>
+
+        <button style="margin-top: 20px; font-size: 16px; padding: 8px 15px; background: #6c757d; border: 3px solid #bbb; box-shadow: 0 5px 0 #495057;" onclick="goToHome()">
+
+            Voltar
+
+        </button>
+
+    </div>
+
+    
+
+    <div id="deck-builder" class="full-screen-menu">
+
+        <h2>Monte Seu Deck (8 Cartas)</h2>
+
+        <p id="deck-count-msg" style="color: #ddd;"></p>
+
+        
+
+        <div id="available-cards-container">
+
+            </div>
+
+        <h3>Seu Deck Atual:</h3>
+
+        <div id="current-deck" style="display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 20px;">
+
+            </div>
+
+        <button id="start-button" onclick="startGame()" disabled>
+
+            COMEÇAR A BATALHA (0/8)
+
+        </button>
+
+        <button style="margin-top: 10px; font-size: 14px; padding: 5px 10px; background: #6c757d; border: 2px solid #bbb; border-radius: 5px;" onclick="goToHome()">
+
+            Voltar ao Menu
+
+        </button>
+
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="ui-layer">
+
+        <div id="timer-display">3:00</div> 
+
+        <div id="elixir-display">💧 5</div>
+
+        <div id="next-card">
+
+            <div class="name">PRÓXIMA</div>
+
+            <div class="icon">?</div>
+
+        </div>
+
+        </div>
+
+    
+
+    <div id="end-screen" class="full-screen-menu">
+
+        <h1 id="end-msg">FIM DE JOGO</h1>
+
+        <p id="trophy-change-msg"></p>
+
+        <button class="restart-button" onclick="goToHome()">Voltar para a Arena</button>
+
+    </div>
+
+    <div id="hud">
+
+        <div class="card" id="card-slot-0" onclick="selectCard(0)"></div>
+
+        <div class="card" id="card-slot-1" onclick="selectCard(1)"></div>
+
+        <div class="card" id="card-slot-2" onclick="selectCard(2)"></div>
+
+        <div class="card" id="card-slot-3" onclick="selectCard(3)"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+// --- MOTOR DO JOGO E VARIÁVEIS GLOBAIS ---
+
+const canvas = document.getElementById('gameCanvas');
+
+const ctx = canvas.getContext('2d');
+
+// --- VARIÁVEIS DE PROGRESSÃO E ESTADO ---
+
+let playerTrophies = 0;
+
+try {
+
+    const savedTrophies = localStorage.getItem('playerTrophies');
+
+    if (savedTrophies !== null) {
+
+        playerTrophies = parseInt(savedTrophies) || 0;
+
+    }
+
+} catch (e) {
+
+    console.error("Erro ao carregar troféus do localStorage:", e);
+
+    playerTrophies = 0;
+
+}
+
+let currentArena = 1;
+
+const ARENAS = [
+
+    { id: 1, name: "ARENA 1: Treinamento (Grama)", trophyRequirement: 0, visual: '🌿' },
+
+    { id: 2, name: "ARENA 2: Selva (Areia)", trophyRequirement: 300, visual: '🏜️' } 
+
+];
+
+let isPreBattleSetup = false; 
+
+let towers = [];
+
+const PRINCESS_TOWER_STATS = { 
+
+    hp: 900, maxHp: 900, dmg: 35, range: 250, atkSpeed: 48, isTower: true, size: 25, 
+
+    isAir: false, targetAir: true, targetGround: true 
+
+};
+
+function initializeTowers() {
+
+    towers = [
+
+        // Jogador (Player)
+
+        { id: 'p_king', team: 'player', x: canvas.width/2, y: canvas.height - 50, hp: 2000, maxHp: 2000, size: 35, color: '#33f', isBuilding: true, isKingTower: true, dmg: 0, isAir: false, targetAir: true, targetGround: true },
+
+        { id: 'p_left', team: 'player', x: canvas.width/2 - 100, y: canvas.height - 150, ...PRINCESS_TOWER_STATS, color: '#33f', icon: '👸', target: null, atkTimer: 0 },
+
+        { id: 'p_right', team: 'player', x: canvas.width/2 + 100, y: canvas.height - 150, ...PRINCESS_TOWER_STATS, color: '#33f', icon: '👸', target: null, atkTimer: 0 },
+
+        
+
+        // Inimigo (Enemy)
+
+        { id: 'e_king', team: 'enemy', x: canvas.width/2, y: 50, hp: 2000, maxHp: 2000, size: 35, color: '#f33', isBuilding: true, isKingTower: true, dmg: 0, isAir: false, targetAir: true, targetGround: true },
+
+        { id: 'e_left', team: 'enemy', x: canvas.width/2 - 100, y: 150, ...PRINCESS_TOWER_STATS, color: '#f33', icon: '👹', target: null, atkTimer: 0 },
+
+        { id: 'e_right', team: 'enemy', x: canvas.width/2 + 100, y: 150, ...PRINCESS_TOWER_STATS, color: '#f33', icon: '👹', target: null, atkTimer: 0 }
+
+    ];
+
+}
+
+function resize() {
+
+    canvas.width = Math.min(window.innerWidth, 500);
+
+    canvas.height = window.innerHeight - 140;
+
+    initializeTowers(); 
+
+}
+
+window.onresize = resize;
+
+let gameState = 'HOME';
+
+let gameOver = false;
+
+let frames = 0;
+
+let elixir = 5;
+
+let elixirRate = 90; // Taxa de regeneração (60 frames/seg)
+
+const maxElixir = 10;
+
+let units = [];
+
+let particles = [];
+
+let spells = []; 
+
+let selectedCardIndex = -1; 
+
+let lastFrameTime = performance.now(); 
+
+const GAME_DURATION_SECONDS = 180; 
+
+let timeRemaining = GAME_DURATION_SECONDS;
+
+const timerDisplay = document.getElementById('timer-display');
+
+const ALL_AVAILABLE_CARDS_LIST = [
+
+    'knight', 'fireball', 'archer', 'giant', 'minipekka', 'skeleton', 'wizard', 
+
+    'arrows', 'freeze', 'cannon', 'baby_dragon', 'goblin',
+
+    'witch', 'icewizard', 'mortar', 'lightning', 'minionhorde',
+
+    'ice_spirit', 'pekka', 'prince', 'poison', 'balloon', 
+
+    'mega_knight', 'barbarians', 'lumberjack', 'valkyrie', 'hog_rider', 
+
+    'ice_spell', 'rage_spell', 'bandit', 'furnace', 'golem' 
+
+];
+
+let playerDeckSelection = [];
+
+const DECK_SIZE = 8;
+
+let playerDeckCycle = []; 
+
+let playerHand = [];      
+
+// IA Elixir e Deck
+
+let enemyElixir = 5; // Elixir da IA
+
+let enemyDeck = [];
+
+let enemyHand = [];
+
+let enemyDeckCycle = [];
+
+let enemyElixirRate = 90; // Sincronizado com o player
+
+const homeScreen = document.getElementById('home-screen');
+
+const battleMenu = document.getElementById('battle-menu');
+
+const deckBuilderPanel = document.getElementById('deck-builder');
+
+const hudGame = document.getElementById('hud');
+
+const uiLayer = document.getElementById('ui-layer');
+
+const endScreen = document.getElementById('end-screen');
+
+// Áudio 
+
+const CARD_DROP_SFX_URL = "https://freesound.org/data/previews/164/164219_2393285-lq.mp3"; 
+
+const SPELL_CAST_SFX_URL = "https://freesound.org/data/previews/235/235882_4121408-lq.mp3";
+
+const MINI_PEKKA_SFX_URL = "https://freesound.org/data/previews/153/153247_2731558-lq.mp3";
+
+function playSFX(url) {
+
+    if (url) {
+
+        try {
+
+            const audio = new Audio(url);
+
+            audio.volume = 0.5;
+
+            audio.play().catch(e => console.warn("Erro ao tentar reproduzir o áudio:", e.message));
+
+        } catch (error) {
+
+            console.error("Não foi possível criar o objeto Audio:", error);
+
+        }
+
+    }
+
+}
+
+// 🃏 TIPOS DE UNIDADE (Fire Spirit e Ice Spirit Corrigidos)
+
+const UNIT_TYPES = {
+
+    knight: { cost: 3, hp: 400, dmg: 40, speed: 1.2, range: 30, color: '#44f', size: 18, atkSpeed: 60, icon: '⚔️', name: 'Cavaleiro', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    giant:  { cost: 5, hp: 1200, dmg: 80, speed: 0.8, range: 30, color: '#f80', size: 28, atkSpeed: 90, icon: '🦍', name: 'Gigante', isSpell: false, targetBuildings: true, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    skeleton: { cost: 1, hp: 80, dmg: 20, speed: 1.8, range: 20, color: '#ddd', size: 10, atkSpeed: 40, icon: '💀', name: 'Esqueletos', isSpell: false, count: 3, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    minipekka: { cost: 4, hp: 650, dmg: 120, speed: 1.0, range: 35, color: '#333', size: 22, atkSpeed: 120, icon: '🤖', name: 'Mini P.E.K.K.A', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    goblin: { cost: 2, hp: 100, dmg: 20, speed: 1.5, range: 20, color: '#0c0', size: 12, atkSpeed: 40, icon: '💚', name: 'Goblins', isSpell: false, count: 4, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    mortar: { cost: 4, hp: 600, dmg: 70, speed: 0, range: 500, color: '#888', size: 25, atkSpeed: 180, icon: '🎯', name: 'Morteiro', isSpell: false, isStructure: true, targetBuildings: true, arena: 1, isAir: false, targetAir: true, targetGround: true }, 
+
+    cannon: { cost: 6, hp: 800, dmg: 60, range: 250, color: '#888', size: 30, atkSpeed: 70, icon: '💣', name: 'Canhão', isSpell: false, isStructure: true, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true }, 
+
+    pekka: { cost: 7, hp: 1800, dmg: 300, speed: 0.5, range: 40, color: '#90f', size: 35, atkSpeed: 180, icon: '🦋', name: 'P.E.K.K.A', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    prince: { cost: 5, hp: 600, dmg: 80, speed: 1.4, range: 30, color: '#f60', size: 20, atkSpeed: 60, icon: '🐎', name: 'Príncipe', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    ice_spirit: { cost: 1, hp: 100, dmg: 10, speed: 2.0, range: 30, color: '#0ff', size: 12, atkSpeed: 1, icon: '🧊', name: 'Gelo Mágico', isSpell: false, count: 1, targetBuildings: false, arena: 1, isAir: false, targetAir: true, targetGround: true, isSuicide: true, freezeDuration: 30 },
+
+    mega_knight: { cost: 7, hp: 1500, dmg: 200, speed: 0.6, range: 40, color: '#111', size: 30, atkSpeed: 100, icon: '💥', name: 'Mega Cavaleiro', isSpell: false, targetBuildings: false, arena: 2, isAir: false, targetAir: true, targetGround: true, isJump: true },
+
+    barbarians: { cost: 5, hp: 350, dmg: 50, speed: 1.2, range: 30, color: '#f00', size: 15, atkSpeed: 60, icon: '💪', name: 'Bárbaros', isSpell: false, count: 5, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    lumberjack: { cost: 5, hp: 800, dmg: 60, speed: 0.9, range: 180, color: '#00f', size: 25, atkSpeed: 90, icon: '🗿', name: 'Lançador', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    valkyrie: { cost: 4, hp: 700, dmg: 60, speed: 1.1, range: 30, color: '#f48', size: 20, atkSpeed: 60, icon: '🛡️', name: 'Valquíria', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true, isSplash: true },
+
+    hog_rider: { cost: 4, hp: 500, dmg: 90, speed: 2.5, range: 30, color: '#f90', size: 20, atkSpeed: 60, icon: '🐗', name: 'Corredor', isSpell: false, targetBuildings: true, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    bandit: { cost: 3, hp: 300, dmg: 70, speed: 1.6, range: 30, color: '#999', size: 15, atkSpeed: 50, icon: '🎭', name: 'Bandida', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true },
+
+    furnace: { cost: 4, hp: 450, dmg: 0, speed: 0, range: 0, color: '#f40', size: 20, atkSpeed: 0, icon: '🔥', name: 'Forno', isSpell: false, isStructure: true, targetBuildings: false, arena: 1, isAir: false, targetAir: false, targetGround: true, spawnUnit: 'fire_spirit', spawnInterval: 360, spawnCount: 2, spawnTimer: 0, lifeDuration: 500 },
+
+    fire_spirit: { cost: 0, hp: 100, dmg: 50, speed: 2.2, range: 30, color: '#f40', size: 10, atkSpeed: 1, icon: '🔥', name: 'Espírito Fogo', isSpell: false, count: 1, targetBuildings: false, isAir: false, targetAir: true, targetGround: true, isSuicide: true, isSplash: true, splashRadius: 40 }, 
+
+    golem: { cost: 8, hp: 3000, dmg: 100, speed: 0.5, range: 30, color: '#880', size: 40, atkSpeed: 90, icon: '🗿', name: 'Golem', isSpell: false, targetBuildings: true, arena: 1, isAir: false, targetAir: false, targetGround: true, isSplit: true, splitUnit: 'golemite' },
+
+    golemite: { cost: 0, hp: 300, dmg: 30, speed: 1.0, range: 30, color: '#880', size: 15, atkSpeed: 60, icon: '⚫', name: 'Golemito', isSpell: false, count: 2, targetBuildings: true, isAir: false, targetAir: false, targetGround: true },
+
+    archer: { cost: 3, hp: 200, dmg: 30, speed: 1.0, range: 180, color: '#090', size: 15, atkSpeed: 75, icon: '🏹', name: 'Arqueira', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    wizard: { cost: 5, hp: 300, dmg: 80, speed: 1.0, range: 150, color: '#ff0', size: 18, atkSpeed: 90, icon: '🧙', name: 'Mago', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    witch: { cost: 5, hp: 350, dmg: 25, speed: 1.0, range: 120, color: '#90f', size: 18, atkSpeed: 50, icon: '🔮', name: 'Bruxa', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: true, targetGround: true }, 
+
+    icewizard: { cost: 3, hp: 450, dmg: 15, speed: 1.1, range: 140, color: '#00f', size: 18, atkSpeed: 90, icon: '🧊', name: 'Mago de Gelo', isSpell: false, targetBuildings: false, arena: 1, isAir: false, targetAir: true, targetGround: true }, 
+
+    baby_dragon: { cost: 4, hp: 500, dmg: 50, speed: 1.3, range: 100, color: '#a0a', size: 20, atkSpeed: 50, icon: '🐲', name: 'Bebê Dragão', isSpell: false, targetBuildings: false, arena: 1, isAir: true, targetAir: true, targetGround: true }, 
+
+    minionhorde: { cost: 5, hp: 150, dmg: 35, speed: 1.8, range: 30, color: '#225', size: 12, atkSpeed: 50, icon: '🦇', name: 'Horda de Servos', isSpell: false, targetBuildings: false, arena: 1, isAir: true, targetAir: true, targetGround: true, count: 5 },
+
+    balloon: { cost: 5, hp: 600, dmg: 200, speed: 0.6, range: 30, color: '#999', size: 25, atkSpeed: 150, icon: '🎈', name: 'Balanço', isSpell: false, targetBuildings: true, arena: 1, isAir: true, targetAir: false, targetGround: true }, 
+
+    fireball: { cost: 4, dmg: 350, radius: 60, color: 'orange', icon: '🔥', name: 'Bola de Fogo', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    arrows: { cost: 3, dmg: 150, radius: 120, color: 'yellow', icon: '⬇️', name: 'Flechas', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    freeze: { cost: 4, duration: 180, radius: 70, color: 'cyan', icon: '❄️', name: 'Congelamento', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    lightning: { cost: 6, dmg: 600, count: 3, color: 'yellow', icon: '⚡', name: 'Relâmpago', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    poison: { cost: 4, dps: 20, duration: 180, radius: 80, color: 'purple', icon: '🧪', name: 'Veneno', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true, isDPS: true },
+
+    ice_spell: { cost: 1, dmg: 100, radius: 30, color: 'lightblue', icon: '❄️', name: 'Gelo', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true },
+
+    rage_spell: { cost: 2, radius: 100, color: 'red', icon: '💢', name: 'Fúria', isSpell: true, globalRange: true, arena: 1, isAir: false, targetAir: true, targetGround: true, isBuff: true, buffSpeed: 1.5, buffDuration: 240 },
+
+};
+
+// --- GESTÃO DE MENUS E ESTADO ---
+
+function updateArenaStatus() {
+
+    let newArena = currentArena;
+
+    for (let i = ARENAS.length - 1; i >= 0; i--) {
+
+        if (playerTrophies >= ARENAS[i].trophyRequirement) {
+
+            newArena = ARENAS[i].id;
+
+            break;
+
+        }
+
+    }
+
+    currentArena = newArena;
+
+    
+
+    const currentArenaStats = ARENAS.find(a => a.id === currentArena);
+
+    
+
+    document.getElementById('player-trophies').innerText = `🏆 ${playerTrophies}`;
+
+    document.getElementById('current-arena').innerText = currentArenaStats.name;
+
+    document.getElementById('arena-visual').innerText = currentArenaStats.visual;
+
+    try {
+
+        localStorage.setItem('playerTrophies', playerTrophies);
+
+    } catch (e) {
+
+        console.error("Erro ao salvar troféus do localStorage:", e);
+
+    }
+
+}
+
+function showMenu(menuId) {
+
+    // Esconde todos os menus principais
+
+    [homeScreen, battleMenu, deckBuilderPanel, hudGame, uiLayer, endScreen].forEach(el => {
+
+        el.style.display = 'none';
+
+    });
+
+    
+
+    if (menuId === 'HOME') {
+
+        homeScreen.style.display = 'flex';
+
+        gameState = 'HOME';
+
+        updateArenaStatus();
+
+    } else if (menuId === 'BATTLE_MENU') {
+
+        battleMenu.style.display = 'flex';
+
+        gameState = 'BATTLE_MENU';
+
+        document.getElementById('enemy-arena-name').innerText = ARENAS.find(a => a.id === currentArena).name;
+
+    } else if (menuId === 'DECK_BUILDER') {
+
+        deckBuilderPanel.style.display = 'flex';
+
+        gameState = 'DECK_BUILDER';
+
+        setupDeckBuilder(); 
+
+    } else if (menuId === 'PLAYING') {
+
+        hudGame.style.display = 'flex';
+
+        uiLayer.style.display = 'block';
+
+        gameState = 'PLAYING';
+
+    }
+
+}
+
+function goToHome() { 
+
+    // Garante que a tela final desapareça ao voltar para o Home
+
+    document.getElementById('end-screen').style.display = 'none';
+
+    showMenu('HOME'); 
+
+}
+
+function goToBattleMenu() { showMenu('BATTLE_MENU'); }
+
+function goToDeckBuilder(isPreBattle = false) { 
+
+    isPreBattleSetup = isPreBattle;
+
+    showMenu('DECK_BUILDER'); 
+
+}
+
+function startGame() {
+
+    if (playerDeckSelection.length !== DECK_SIZE) return;
+
+    
+
+    showMenu('PLAYING');
+
+    initializeGameLoop();
+
+}
+
+// --- LÓGICA DE JOGO, COMBATE E PROGRESSÃO ---
+
+function update() {
+
+    if (gameState !== 'PLAYING' || gameOver) return;
+
+    frames++;
+
+    // 1. Cronômetro
+
+    if (frames % 60 === 0) {
+
+        if (timeRemaining > 0) {
+
+            timeRemaining--;
+
+            updateTimerUI();
+
+        } else if (!gameOver) {
+
+            endGameByTime();
+
+        }
+
+    }
+
+    
+
+    // Elixir acelerado (2X ELIXIR após 1:30)
+
+    if (timeRemaining <= 90 && elixirRate !== 45) {
+
+        elixirRate = 45;
+
+        enemyElixirRate = 45;
+
+        document.getElementById('elixir-display').classList.add('double-elixir');
+
+    }
+
+    // 2. Regeneração de Elixir (Sincronizada)
+
+    if (frames % elixirRate === 0) { 
+
+        if (elixir < maxElixir) {
+
+            elixir++;
+
+        }
+
+        // IA Elixir Sincronizado
+
+        if (enemyElixir < maxElixir) {
+
+            enemyElixir++;
+
+        }
+
+        updateCardsUI();
+
+    }
+
+    
+
+    // 3. Lógica das Torres Atacantes (Mantida)
+
+    towers.filter(t => t.isTower && t.hp > 0).forEach(tower => {
+
+        tower.atkTimer--;
+
+        
+
+        if (tower.target && (tower.target.dead || tower.target.hp <= 0 || !isInRange(tower, tower.target))) {
+
+             tower.target = null;
+
+        }
+
+        if (!tower.target) {
+
+            const potentialTargets = units.filter(u => u.team !== tower.team);
+
+            tower.target = findClosestTargetWithAirGroundCheck(tower, potentialTargets);
+
+        }
+
+        if (tower.target && tower.atkTimer <= 0) {
+
+            let actualDmg = tower.dmg;
+
+            if (tower.target.rageBuff) actualDmg *= 1.5; 
+
+            
+
+            tower.target.hp -= actualDmg;
+
+            tower.atkTimer = tower.atkSpeed;
+
+            createHitEffect(tower.target.x, tower.target.y);
+
+            
+
+            if (tower.target.hp <= 0) {
+
+                tower.target.dead = true;
+
+                tower.target = null;
+
+            }
+
+        }
+
+    });
+
+    function isInRange(source, target) {
+
+        const dx = target.x - source.x;
+
+        const dy = target.y - source.y;
+
+        const dist = Math.hypot(dx, dy);
+
+        return dist <= source.range;
+
+    }
+
+    // 4. IA do Inimigo (Mantida)
+
+    if (frames % 60 === 0) { 
+
+        
+
+        const possibleCards = enemyHand.filter(cardName => {
+
+            const stats = UNIT_TYPES[cardName];
+
+            return stats && enemyElixir >= stats.cost;
+
+        }).sort((a, b) => UNIT_TYPES[b].cost - UNIT_TYPES[a].cost); 
+
+        
+
+        if (possibleCards.length > 0) {
+
+            const cardName = possibleCards[0];
+
+            const stats = UNIT_TYPES[cardName];
+
+            
+
+            const x = canvas.width/2 + (Math.random()*40-20);
+
+            const y = towers[3].y + 50; 
+
+            
+
+            if (stats.isSpell) {
+
+                 const targets = units.filter(u => u.team === 'player' && !u.isAir);
+
+                 const targetTower = targets.length > 0 ? targets[0] : towers[1]; 
+
+                 
+
+                 if (targetTower) {
+
+                    castSpell(cardName, targetTower.x, targetTower.y, 'enemy');
+
+                 }
+
+            } else {
+
+                if (stats.count) {
+
+                    for(let i=0; i<stats.count; i++) {
+
+                        spawnUnitLogic(cardName, 'enemy', x + (Math.random()*20-10), y + (Math.random()*20-10));
+
+                    }
+
+                } else {
+
+                    spawnUnitLogic(cardName, 'enemy', x, y);
+
+                }
+
+            }
+
+            
+
+            enemyElixir -= stats.cost;
+
+            replacePlayedCardEnemy(enemyHand.indexOf(cardName));
+
+        }
+
+    }
+
+    
+
+    // 5. Lógica de Feitiços (Mantida)
+
+    spells.forEach(s => {
+
+        s.duration--;
+
+        if (s.duration <= 0) {
+
+            units.filter(u => u.rageBuff).forEach(u => u.rageBuff = false);
+
+            s.dead = true;
+
+            return;
+
+        }
+
+        if (s.type === 'poison' && frames % 6 === 0) {
+
+            const targets = [...units, ...towers].filter(t => t.team !== s.team && t.hp > 0);
+
+            targets.forEach(t => {
+
+                let dist = Math.hypot(t.x - s.x, t.y - s.y);
+
+                if (dist <= s.radius) {
+
+                    t.hp -= s.dps / 10; 
+
+                    createHitEffect(t.x, t.y, 2, 'green'); 
+
+                    if (t.hp <= 0) {
+
+                        t.dead = true;
+
+                        if (t.id) checkWin(t);
+
+                    }
+
+                }
+
+            });
+
+        }
+
+        
+
+        if (s.type === 'rage_spell' && frames % 5 === 0) {
+
+            units.filter(u => u.team === s.team).forEach(u => {
+
+                let dist = Math.hypot(u.x - s.x, u.y - s.y);
+
+                if (dist <= s.radius) {
+
+                    u.rageBuff = true; 
+
+                } else if (u.rageBuff) {
+
+                    u.rageBuff = false; 
+
+                }
+
+            });
+
+        }
+
+    });
+
+    spells = spells.filter(s => !s.dead);
+
+    // 6. Lógica de Unidades (Movimento e Ataque) - Mantida com lógica suicida
+
+    const riverYTop = canvas.height / 2 - 20;
+
+    const riverYBottom = canvas.height / 2 + 20;
+
+    const bridgeXLeftStart = canvas.width / 2 - 140;
+
+    const bridgeXLeftEnd = bridgeXLeftStart + 40;
+
+    const bridgeXCenterStart = canvas.width / 2 - 40;
+
+    const bridgeXCenterEnd = canvas.width / 2 + 40;
+
+    const bridgeXRightStart = canvas.width / 2 + 100;
+
+    const bridgeXRightEnd = canvas.width / 2 + 140;
+
+    units.forEach(u => {
+
+        // LÓGICA DE DURAÇÃO DA ESTRUTURA
+
+        if (u.isStructure && u.stats.lifeDuration) {
+
+            u.lifeTimer = (u.lifeTimer || 0) + 1;
+
+            if (u.lifeTimer >= u.stats.lifeDuration) {
+
+                u.dead = true;
+
+            }
+
+        }
+
+        if (u.dead || u.frozen) { 
+
+            if (u.frozen) u.frozenTimer--;
+
+            if (u.frozenTimer <= 0 && u.frozen) u.frozen = false;
+
+            return; 
+
+        }
+
+        let currentSpeed = u.stats.speed;
+
+        let currentAtkSpeed = u.stats.atkSpeed;
+
+        
+
+        if (u.rageBuff) {
+
+            currentSpeed *= 1.5;
+
+            currentAtkSpeed /= 1.5; 
+
+        }
+
+        if (u.target && (u.target.dead || u.target.hp <= 0 || !u.target.isTower && !isInUnitRange(u, u.target))) {
+
+             u.target = null;
+
+        }
+
+        if (!u.target) {
+
+            u.target = findTarget(u); 
+
+        }
+
+        let target = u.target;
+
+        let targetX = u.x;
+
+        let targetY = u.y;
+
+        
+
+        function isInUnitRange(unit, target) {
+
+             const dx = target.x - unit.x;
+
+             const dy = target.y - unit.y;
+
+             const dist = Math.hypot(dx, dy);
+
+             const targetSize = target.size || target.stats.size || 10;
+
+             return dist <= unit.stats.range + targetSize;
+
+        }
+
+        if (target) {
+
+            let dx = target.x - u.x;
+
+            let dy = target.y - u.y;
+
+            let dist = Math.hypot(dx, dy);
+
+            let attackRange = u.stats.range + (target.size || target.stats.size || 10); 
+
+            if (dist <= attackRange) {
+
+                // Ataque
+
+                if (u.atkTimer <= 0) {
+
+                    
+
+                    if (u.stats.isSplash) {
+
+                         const splashRadius = u.stats.splashRadius || 30;
+
+                         const potentialTargets = [...units.filter(t => t.team !== u.team && !t.dead), ...towers.filter(t => t.team !== u.team && t.hp > 0)];
+
+                         
+
+                         potentialTargets.forEach(t => {
+
+                             if (Math.hypot(t.x - target.x, t.y - target.y) <= splashRadius) {
+
+                                 t.hp -= u.stats.dmg;
+
+                                 createHitEffect(t.x, t.y, 5, u.stats.color);
+
+                                 if (t.hp <= 0) { t.dead = true; if (t.id) checkWin(t); }
+
+                             }
+
+                         });
+
+                    } else {
+
+                        // Ataque Single Target
+
+                        target.hp -= u.stats.dmg; 
+
+                        createHitEffect(target.x, target.y);
+
+                    }
+
+                    
+
+                    u.atkTimer = currentAtkSpeed; 
+
+                    
+
+                    // LÓGICA SUICIDA (Espírito de Gelo e Espírito de Fogo)
+
+                    if (u.stats.isSuicide) {
+
+                        if (u.stats.freezeDuration) {
+
+                            target.frozen = true;
+
+                            target.frozenTimer = u.stats.freezeDuration;
+
+                        }
+
+                        u.dead = true; 
+
+                    }
+
+                    
+
+                    if (target.hp <= 0) {
+
+                        target.dead = true;
+
+                        if (target.id) checkWin(target);
+
+                    }
+
+                }
+
+            } else {
+
+                // Movimento em direção ao alvo
+
+                if (!u.isStructure) {
+
+                    let angle = Math.atan2(dy, dx);
+
+                    targetX = u.x + Math.cos(angle) * currentSpeed; 
+
+                    targetY = u.y + Math.sin(angle) * currentSpeed; 
+
+                }
+
+            }
+
+        } else {
+
+            // Movimento de avanço padrão 
+
+            if (!u.isStructure) {
+
+                let direction = u.team === 'player' ? -1 : 1;
+
+                targetY = u.y + direction * currentSpeed;
+
+                targetX = u.x;
+
+            }
+
+        }
+
+        
+
+        // Lógica da estrutura Forno/Spawn
+
+        if (u.isStructure && u.stats.spawnUnit) {
+
+            u.stats.spawnTimer = (u.stats.spawnTimer || 0) + 1;
+
+            if (u.stats.spawnTimer >= u.stats.spawnInterval) {
+
+                u.stats.spawnTimer = 0;
+
+                for (let i = 0; i < (u.stats.spawnCount || 1); i++) {
+
+                    spawnUnitLogic(u.stats.spawnUnit, u.team, u.x + (Math.random()*10-5), u.y + (Math.random()*10-5));
+
+                }
+
+            }
+
+        }
+
+        // CORREÇÃO DE MOVIMENTO (Ponte/Rio) - Mantida
+
+        if (!u.stats.isAir && !u.isStructure) { 
+
+            let redirecting = false;
+
+            
+
+            if (u.y > riverYTop - 10 && u.y < riverYBottom + 10) { 
+
+                const onLeftBridge = u.x >= bridgeXLeftStart && u.x <= bridgeXLeftEnd;
+
+                const onCenterBridge = u.x >= bridgeXCenterStart && u.x <= bridgeXCenterEnd;
+
+                const onRightBridge = u.x >= bridgeXRightStart && u.x <= bridgeXRightEnd;
+
+                if (!onLeftBridge && !onCenterBridge && !onRightBridge) {
+
+                    redirecting = true;
+
+                    let bridgeCenters = [ (bridgeXLeftStart + bridgeXLeftEnd) / 2, (bridgeXCenterStart + bridgeXCenterEnd) / 2, (bridgeXRightStart + bridgeXRightEnd) / 2 ];
+
+                    let closestBridgeX = bridgeCenters.reduce((prev, curr) => (Math.abs(curr - u.x) < Math.abs(prev - u.x) ? curr : prev), bridgeCenters[0]);
+
+                    if (u.x < closestBridgeX) {
+
+                        targetX = u.x + Math.min(currentSpeed, closestBridgeX - u.x); 
+
+                    } else if (u.x > closestBridgeX) {
+
+                        targetX = u.x - Math.min(currentSpeed, u.x - closestBridgeX);
+
+                    }
+
+                    
+
+                    if (u.y > riverYTop && u.y < riverYBottom) {
+
+                         let direction = u.team === 'player' ? -1 : 1;
+
+                         targetY = u.y + direction * currentSpeed * 0.1; 
+
+                    }
+
+                }
+
+            }
+
+            
+
+            u.x = targetX;
+
+            u.y = targetY;
+
+        } else {
+
+             u.x = targetX;
+
+             u.y = targetY;
+
+        }
+
+        
+
+        if (u.atkTimer > 0) u.atkTimer--;
+
+    });
+
+    
+
+    // Lógica Golem Split
+
+    units.filter(u => u.dead && u.stats.isSplit).forEach(u => {
+
+        if (u.stats.splitUnit === 'golemite') {
+
+            spawnUnitLogic('golemite', u.team, u.x + 5, u.y + 5);
+
+            spawnUnitLogic('golemite', u.team, u.x - 5, u.y - 5);
+
+        }
+
+    });
+
+    units = units.filter(u => !u.dead);
+
+    particles.forEach(p => { p.life--; p.x += p.vx; p.y += p.vy; });
+
+    particles = particles.filter(p => p.life > 0);
+
+}
+
+// Funções de Busca de Alvo (Mantidas)
+
+function findTarget(unit) {
+
+    let closestUnit = null;
+
+    let minUnitDist = Infinity;
+
+    let closestTower = null;
+
+    let minTowerDist = Infinity;
+
+    
+
+    const attackRange = unit.stats.range;
+
+    
+
+    if (!unit.stats.targetBuildings) {
+
+        units.filter(u => u.team !== unit.team && !u.dead).forEach(target => {
+
+            const targetIsAir = target.stats.isAir || false;
+
+            if ((targetIsAir && !unit.stats.targetAir) || (!targetIsAir && !unit.stats.targetGround)) {
+
+                return; 
+
+            }
+
+            
+
+            const targetSize = target.size || target.stats.size || 10;
+
+            const dist = Math.hypot(target.x - unit.x, target.y - unit.y);
+
+            if (dist <= attackRange + targetSize && dist < minUnitDist) {
+
+                minUnitDist = dist;
+
+                closestUnit = target;
+
+            }
+
+        });
+
+        if (closestUnit) {
+
+            unit.target = closestUnit;
+
+            return closestUnit;
+
+        }
+
+    }
+
+    towers.filter(t => t.team !== unit.team && t.hp > 0).forEach(target => {
+
+        const targetIsAir = target.isAir || false;
+
+        if ((targetIsAir && !unit.stats.targetAir) || (!targetIsAir && !unit.stats.targetGround)) {
+
+            return; 
+
+        }
+
+        
+
+        const targetSize = target.size || 10;
+
+        const dist = Math.hypot(target.x - unit.x, target.y - unit.y);
+
+        if (dist <= attackRange + targetSize && dist < minTowerDist) {
+
+            minTowerDist = dist;
+
+            closestTower = target;
+
+        }
+
+    });
+
+    
+
+    if (closestTower) {
+
+        unit.target = closestTower;
+
+        return closestTower;
+
+    }
+
+    
+
+    if (!unit.stats.targetBuildings) {
+
+        let closestTargetAnywhere = null;
+
+        let minDistanceAnywhere = Infinity;
+
+        const possibleTargets = [...units.filter(u => u.team !== unit.team && !u.dead), ...towers.filter(t => t.team !== unit.team && t.hp > 0)];
+
+        possibleTargets.forEach(target => {
+
+            const targetIsAir = target.stats ? target.stats.isAir : target.isAir || false;
+
+            
+
+            if ((targetIsAir && !unit.stats.targetAir) || (!targetIsAir && !unit.stats.targetGround)) {
+
+                return; 
+
+            }
+
+            
+
+            const dist = Math.hypot(target.x - unit.x, target.y - unit.y);
+
+            if (dist < minDistanceAnywhere) {
+
+                minDistanceAnywhere = dist;
+
+                closestTargetAnywhere = target;
+
+            }
+
+        });
+
+        
+
+        if (closestTargetAnywhere) {
+
+            unit.target = closestTargetAnywhere;
+
+            return closestTargetAnywhere;
+
+        }
+
+    }
+
+    
+
+    unit.target = null;
+
+    return null;
+
+}
+
+function findClosestTargetWithAirGroundCheck(source, potentialTargets) {
+
+    let closest = null;
+
+    let minDist = Infinity;
+
+    
+
+    potentialTargets.forEach(target => {
+
+        const targetIsAir = target.stats.isAir || false;
+
+        if ((targetIsAir && !source.targetAir) || (!targetIsAir && !source.targetGround)) {
+
+            return; 
+
+        }
+
+        const dist = Math.hypot(target.x - source.x, target.y - source.y);
+
+        if (dist < minDist) {
+
+            minDist = dist;
+
+            closest = target;
+
+        }
+
+    });
+
+    return closest;
+
+}
+
+function updateTimerUI() {
+
+    const minutes = Math.floor(timeRemaining / 60);
+
+    const seconds = timeRemaining % 60;
+
+    timerDisplay.innerText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+}
+
+function calculateTrophyChange(win) {
+
+    const baseChange = Math.floor(Math.random() * 10) + 21; 
+
+    
+
+    let arenaAdjustment = 0;
+
+    const currentArenaStats = ARENAS.find(a => a.id === currentArena);
+
+    
+
+    if (currentArena > 1 && playerTrophies < currentArenaStats.trophyRequirement) {
+
+        arenaAdjustment = 5; 
+
+    } else if (currentArena > 1 && playerTrophies > currentArenaStats.trophyRequirement + 100) {
+
+        arenaAdjustment = -5; 
+
+    }
+
+    if (win) {
+
+        return baseChange + arenaAdjustment;
+
+    } else {
+
+        return -(baseChange - arenaAdjustment);
+
+    }
+
+}
+
+function endGameByTime() {
+
+    if (gameOver) return;
+
+    gameOver = true;
+
+    const playerTowers = towers.filter(t => t.team === 'player' && t.hp > 0).length;
+
+    const enemyTowers = towers.filter(t => t.team === 'enemy' && t.hp > 0).length;
+
+    
+
+    let msg = "EMPATE!";
+
+    let color = "#fff";
+
+    let trophyChange = 0;
+
+    
+
+    if (playerTowers > enemyTowers) {
+
+        msg = "VITÓRIA POR TEMPO! 🏆";
+
+        color = "#0f0"; // Verde brilhante
+
+        trophyChange = calculateTrophyChange(true);
+
+    } else if (enemyTowers > playerTowers) {
+
+        msg = "DERROTA POR TEMPO! 💔";
+
+        color = "#f00"; // Vermelho brilhante
+
+        trophyChange = calculateTrophyChange(false);
+
+    } else {
+
+         msg = "EMPATE!";
+
+         color = "#fff";
+
+         trophyChange = 0;
+
+    }
+
+    
+
+    showEndScreen(msg, color, trophyChange);
+
+}
+
+function checkWin(deadTower) {
+
+    if (gameOver) return;
+
+    
+
+    if (deadTower.isKingTower) {
+
+        gameOver = true;
+
+        let isWin = deadTower.team === 'enemy';
+
+        let msg = isWin ? "VITÓRIA! REI DERROTADO 👑" : "DERROTA! REI DESTRUIDO 😭";
+
+        let color = isWin ? "#0f0" : "#f00"; // Cores brilhantes
+
+        let trophyChange = calculateTrophyChange(isWin);
+
+        showEndScreen(msg, color, trophyChange);
+
+        return;
+
+    }
+
+}
+
+function showEndScreen(msg, color, trophyChange) {
+
+    
+
+    playerTrophies += trophyChange;
+
+    if (playerTrophies < 0) playerTrophies = 0;
+
+    try {
+
+        localStorage.setItem('playerTrophies', playerTrophies);
+
+    } catch (e) {
+
+         console.error("Erro ao salvar troféus no final do jogo:", e);
+
+    }
+
+    
+
+    const trophyMsg = document.getElementById('trophy-change-msg');
+
+    trophyMsg.innerText = trophyChange >= 0 ? `+${trophyChange} Troféus 🏆` : `${trophyChange} Troféus 📉`;
+
+    trophyMsg.style.color = trophyChange > 0 ? '#0f0' : (trophyChange < 0 ? '#f00' : '#fff');
+
+    document.getElementById('end-msg').innerText = msg;
+
+    document.getElementById('end-msg').style.color = color;
+
+    
+
+    // Esconde a HUD do jogo e mostra a tela final
+
+    hudGame.style.display = 'none';
+
+    uiLayer.style.display = 'none';
+
+    endScreen.style.display = 'flex'; 
+
+    elixir = 5;
+
+    enemyElixir = 5;
+
+    elixirRate = 90;
+
+    document.getElementById('elixir-display').classList.remove('double-elixir');
+
+}
+
+function updateCardsUI() {
+
+    const elixirDisplay = document.getElementById('elixir-display');
+
+    const hudSlots = [
+
+        document.getElementById('card-slot-0'),
+
+        document.getElementById('card-slot-1'),
+
+        document.getElementById('card-slot-2'),
+
+        document.getElementById('card-slot-3')
+
+    ];
+
+    
+
+    elixirDisplay.innerText = "💧 " + elixir;
+
+    if (elixir >= maxElixir) {
+
+        elixirDisplay.classList.add('leaking');
+
+    } else {
+
+        elixirDisplay.classList.remove('leaking');
+
+    }
+
+    
+
+    playerHand.forEach((cardName, index) => {
+
+        const stats = UNIT_TYPES[cardName];
+
+        const slot = hudSlots[index];
+
+        slot.innerHTML = `
+
+            <div class="cost">${stats.cost}</div>
+
+            <div class="icon">${stats.icon}</div>
+
+            <div class="name">${stats.name}</div>
+
+        `;
+
+        slot.className = "card";
+
+        if (elixir < stats.cost) {
+
+            slot.classList.add('disabled');
+
+        } else {
+
+            slot.classList.remove('disabled');
+
+        }
+
+        if (index === selectedCardIndex) {
+
+            slot.classList.add('selected');
+
+        }
+
+    });
+
+    
+
+    // ATUALIZAÇÃO DA PRÓXIMA CARTA 
+
+    const nextCardName = playerDeckCycle[0];
+
+    const nextCardDisplay = document.getElementById('next-card');
+
+    if (nextCardName) {
+
+        const nextStats = UNIT_TYPES[nextCardName];
+
+        nextCardDisplay.innerHTML = `
+
+            <div class="name">PRÓXIMA</div>
+
+            <div class="icon">${nextStats.icon}</div>
+
+        `;
+
+    } else {
+
+        nextCardDisplay.innerHTML = '<div class="name">DECK VAZIO</div><div class="icon">?</div>';
+
+    }
+
+}
+
+function initializeDeck(selectedCards) {
+
+    // Reset Elixir
+
+    elixir = 5;
+
+    enemyElixir = 5;
+
+    
+
+    // Deck do Jogador
+
+    playerDeckCycle = [...selectedCards];
+
+    for (let i = playerDeckCycle.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [playerDeckCycle[i], playerDeckCycle[j]] = [playerDeckCycle[j], playerDeckCycle[i]];
+
+    }
+
+    playerHand = playerDeckCycle.splice(0, 4); 
+
+    // Deck e Mão da IA (Usando todas as cartas desbloqueadas para a arena)
+
+    const availableEnemyCards = getAvailableCards(); 
+
+    enemyDeck = [...availableEnemyCards]; 
+
+    
+
+    for (let i = enemyDeck.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [enemyDeck[i], enemyDeck[j]] = [enemyDeck[j], enemyDeck[i]];
+
+    }
+
+    enemyDeckCycle = [...enemyDeck]; 
+
+    enemyHand = enemyDeckCycle.splice(0, 4);
+
+    
+
+    updateCardsUI();
+
+}
+
+function initializeGameLoop() {
+
+    // Reset Game State
+
+    gameOver = false;
+
+    units = [];
+
+    particles = [];
+
+    spells = [];
+
+    frames = 0;
+
+    timeRemaining = GAME_DURATION_SECONDS;
+
+    
+
+    initializeTowers();
+
+    document.getElementById('end-screen').style.display = 'none';
+
+    initializeDeck(playerDeckSelection);
+
+    updateTimerUI();
+
+    
+
+    if (!window.gameLoopStarted) {
+
+        window.gameLoopStarted = true;
+
+        requestAnimationFrame(loop); 
+
+    }
+
+}
+
+function selectCard(index) {
+
+    if (gameState !== 'PLAYING' || gameOver) return;
+
+    const cardName = playerHand[index];
+
+    const cardStats = UNIT_TYPES[cardName];
+
+    if (elixir >= cardStats.cost) {
+
+        selectedCardIndex = (selectedCardIndex === index) ? -1 : index;
+
+    } else {
+
+        selectedCardIndex = -1; 
+
+    }
+
+    
+
+    const hudSlots = [
+
+        document.getElementById('card-slot-0'),
+
+        document.getElementById('card-slot-1'),
+
+        document.getElementById('card-slot-2'),
+
+        document.getElementById('card-slot-3')
+
+    ];
+
+    hudSlots.forEach((slot, i) => {
+
+        slot.classList.remove('selected');
+
+        if (i === selectedCardIndex) {
+
+            slot.classList.add('selected');
+
+        }
+
+    });
+
+    updateCardsUI();
+
+}
+
+canvas.addEventListener('click', (e) => {
+
+    if (gameState !== 'PLAYING' || selectedCardIndex === -1 || gameOver) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = e.clientX - rect.left;
+
+    const y = e.clientY - rect.top;
+
+    
+
+    const cardName = playerHand[selectedCardIndex];
+
+    const cardStats = UNIT_TYPES[cardName];
+
+    
+
+    if (elixir < cardStats.cost) {
+
+        selectedCardIndex = -1;
+
+        updateCardsUI();
+
+        return;
+
+    }
+
+    
+
+    // Colocação permitida apenas no lado do jogador (exceto feitiços globais)
+
+    if (y < canvas.height / 2 + 30 && !cardStats.isSpell && !cardStats.isAir) {
+
+         return;
+
+    }
+
+    if (cardStats.isSpell) {
+
+        castSpell(cardName, x, y, 'player');
+
+        playSFX(SPELL_CAST_SFX_URL);
+
+    } else {
+
+        // Lógica de spawn para unidades/estruturas
+
+        if (cardStats.count) {
+
+            for(let i=0; i<cardStats.count; i++) {
+
+                spawnUnitLogic(cardName, 'player', x + (Math.random()*20-10), y + (Math.random()*20-10));
+
+            }
+
+        } else {
+
+            spawnUnitLogic(cardName, 'player', x, y);
+
+        }
+
+        
+
+        if (cardName === 'minipekka') {
+
+            playSFX(MINI_PEKKA_SFX_URL);
+
+        } else {
+
+            playSFX(CARD_DROP_SFX_URL);
+
+        }
+
+    }
+
+    elixir -= cardStats.cost;
+
+    replacePlayedCardPlayer(selectedCardIndex);
+
+    selectedCardIndex = -1;
+
+    updateCardsUI();
+
+});
+
+function replacePlayedCardPlayer(slotIndex) {
+
+    const cardPlayed = playerHand[slotIndex];
+
+    playerDeckCycle.push(cardPlayed); 
+
+    const nextCard = playerDeckCycle.shift(); 
+
+    playerHand[slotIndex] = nextCard;
+
+}
+
+function replacePlayedCardEnemy(slotIndex) {
+
+    const cardPlayed = enemyHand[slotIndex];
+
+    enemyDeckCycle.push(cardPlayed); 
+
+    const nextCard = enemyDeckCycle.shift(); 
+
+    enemyHand[slotIndex] = nextCard;
+
+}
+
+function spawnUnitLogic(type, team, x, y) {
+
+    const stats = UNIT_TYPES[type];
+
+    
+
+    let newUnit = {
+
+        type: type, team: team, x: x, y: y, hp: stats.hp, stats: stats,
+
+        size: stats.size || 15, isStructure: stats.isStructure || false, isBuilding: stats.isStructure || false,
+
+        color: team === 'player' ? stats.color : stats.color.replace('#', '#'),
+
+        atkTimer: 0, dead: false, frozen: false, frozenTimer: 0, rageBuff: false,
+
+        isAir: stats.isAir || false,
+
+        target: null, 
+
+        lifeTimer: 0 
+
+    };
+
+    
+
+    units.push(newUnit);
+
+}
+
+// --- LOOP PRINCIPAL ---
+
+function loop(timestamp) {
+
+    if (gameState === 'PLAYING') {
+
+        const elapsed = timestamp - lastFrameTime;
+
+        if (elapsed > 1000/60) { 
+
+            update();
+
+            draw();
+
+            lastFrameTime = timestamp;
+
+        }
+
+    }
+
+    requestAnimationFrame(loop);
+
+}
+
+// --- DESENHO (DRAW) E AUXILIARES (Mantidas) ---
+
+function draw() {
+
+    if (gameState !== 'PLAYING') return;
+
+    
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Cenário (Arena)
+
+    const currentArenaStats = ARENAS.find(a => a.id === currentArena);
+
+    ctx.fillStyle = currentArenaStats.id === 1 ? "#5d9e46" : "#c19a6b"; 
+
+    ctx.fillRect(0, 0, canvas.width, canvas.height); 
+
+    
+
+    // Rio/Água e Pontes
+
+    ctx.fillStyle = "#48a"; ctx.fillRect(0, canvas.height/2 - 20, canvas.width, 40); 
+
+    ctx.fillStyle = "#642"; ctx.fillRect(canvas.width/2 - 40, canvas.height/2 - 25, 80, 50); 
+
+    ctx.fillStyle = "#642"; ctx.fillRect(canvas.width/2 - 140, canvas.height/2 - 25, 40, 50); 
+
+    ctx.fillStyle = "#642"; ctx.fillRect(canvas.width/2 + 100, canvas.height/2 - 25, 40, 50); 
+
+    // Linha divisória
+
+    ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, canvas.height/2); ctx.lineTo(canvas.width, canvas.height/2); ctx.stroke();
+
+    
+
+    // Torres (King e Princess Towers)
+
+    towers.forEach(t => {
+
+        if (t.hp <= 0) return;
+
+        ctx.fillStyle = t.color;
+
+        ctx.fillRect(t.x - t.size, t.y - t.size, t.size*2, t.size*2);
+
+        drawHealthBar(t.x, t.y - t.size - 10, t.hp, t.maxHp, 60, true);
+
+        ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.strokeRect(t.x - t.size, t.y - t.size, t.size*2, t.size*2);
+
+        
+
+        ctx.fillStyle = "white"; ctx.font = "18px Arial"; ctx.textAlign = "center";
+
+        ctx.fillText(t.icon || '🏰', t.x, t.y + 7);
+
+        
+
+        if (t.isTower && t.target) {
+
+            ctx.strokeStyle = t.team === 'player' ? 'cyan' : 'red';
+
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+
+            ctx.moveTo(t.x, t.y);
+
+            ctx.lineTo(t.target.x, t.target.y);
+
+            ctx.stroke();
+
+        }
+
+    });
+
+    // Feitiços de Área
+
+    spells.forEach(s => {
+
+        if (s.type === 'poison') {
+
+            ctx.fillStyle = `rgba(128, 0, 128, ${0.4 * (s.duration / s.stats.duration)})`;
+
+            ctx.beginPath();
+
+            ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+
+            ctx.fill();
+
+        } else if (s.type === 'rage_spell') {
+
+            ctx.fillStyle = `rgba(255, 0, 0, ${0.3 * (s.duration / s.stats.duration)})`;
+
+            ctx.beginPath();
+
+            ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+
+            ctx.fill();
+
+        }
+
+    });
+
+    if (selectedCardIndex !== -1) {
+
+        drawPlacementArea();
+
+    }
+
+    // Unidades
+
+    units.forEach(u => {
+
+        const size = u.size || u.stats.size; 
+
+        if (u.isAir) {
+
+             ctx.fillStyle = 'rgba(0,0,0,0.2)';
+
+             ctx.beginPath();
+
+             ctx.arc(u.x, u.y + size/2, size, 0, Math.PI*2); 
+
+             ctx.fill();
+
+        }
+
+        ctx.fillStyle = u.color;
+
+        if (u.isAir) {
+
+            ctx.beginPath();
+
+            ctx.arc(u.x, u.y - 10, size, 0, Math.PI*2); 
+
+            ctx.fill();
+
+        } else {
+
+            ctx.fillRect(u.x - size, u.y - size, size*2, size*2);
+
+        }
+
+        
+
+        ctx.strokeStyle = "#000"; ctx.lineWidth = 1; 
+
+        if (u.isAir) { ctx.stroke(); } else { ctx.strokeRect(u.x - size, u.y - size, size*2, size*2); }
+
+        
+
+        // Efeito Congelamento
+
+        if (u.frozen) {
+
+            ctx.fillStyle = 'rgba(0, 255, 255, 0.4)';
+
+            ctx.beginPath();
+
+            ctx.arc(u.x, u.y, size * 1.5, 0, Math.PI * 2);
+
+            ctx.fill();
+
+        }
+
+        
+
+        // Efeito Fúria
+
+        if (u.rageBuff) {
+
+             ctx.strokeStyle = 'red';
+
+             ctx.lineWidth = 3;
+
+             if (u.isAir) {
+
+                 ctx.beginPath();
+
+                 ctx.arc(u.x, u.y - 10, size + 2, 0, Math.PI*2); 
+
+                 ctx.stroke();
+
+             } else {
+
+                 ctx.beginPath();
+
+                 ctx.rect(u.x - size - 2, u.y - size - 2, size*2 + 4, size*2 + 4);
+
+                 ctx.stroke();
+
+             }
+
+        }
+
+        ctx.fillStyle = "white"; ctx.font = "14px Arial"; ctx.textAlign = "center";
+
+        ctx.fillText(u.stats.icon, u.x, u.y + (u.isAir ? -6 : 5));
+
+        
+
+        drawHealthBar(u.x, u.y - size - 10, u.hp, u.stats.hp, 30, false);
+
+    });
+
+    // Partículas
+
+    ctx.fillStyle = "white";
+
+    particles.forEach(p => {
+
+        ctx.globalAlpha = p.life / 20;
+
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+
+        ctx.globalAlpha = 1.0;
+
+    });
+
+}
+
+function drawHealthBar(x, y, current, max, width, isTower) {
+
+    if (current < 0) current = 0;
+
+    let pct = current / max;
+
+    ctx.fillStyle = "black"; ctx.fillRect(x - width/2, y, width, 6);
+
+    ctx.fillStyle = isTower ? "#0f0" : (pct > 0.5 ? "#0f0" : (pct > 0.2 ? "#ff0" : "#f00"));
+
+    ctx.fillRect(x - width/2 + 1, y + 1, (width - 2) * pct, 4);
+
+}
+
+function drawPlacementArea() {
+
+    const cardStats = UNIT_TYPES[playerHand[selectedCardIndex]];
+
+    
+
+    if (cardStats.isSpell) {
+
+         ctx.fillStyle = 'rgba(255, 0, 255, 0.1)';
+
+         ctx.fillRect(0, 0, canvas.width, canvas.height); 
+
+         ctx.strokeStyle = '#f0f';
+
+         ctx.lineWidth = 2;
+
+         ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+         return;
+
+    }
+
+    
+
+    const placementY = canvas.height / 2; 
+
+    ctx.fillStyle = 'rgba(0, 255, 255, 0.1)';
+
+    ctx.fillRect(0, placementY, canvas.width, canvas.height - placementY);
+
+    ctx.strokeStyle = 'cyan';
+
+    ctx.lineWidth = 2;
+
+    ctx.strokeRect(0, placementY, canvas.width, canvas.height - placementY);
+
+}
+
+function castSpell(spellName, x, y, team) {
+
+    const stats = UNIT_TYPES[spellName];
+
+    
+
+    if (stats.isBuff) {
+
+        spells.push({
+
+            type: spellName, team: team, x: x, y: y, 
+
+            duration: stats.buffDuration, radius: stats.radius, 
+
+            stats: stats, dead: false
+
+        });
+
+        createSpellEffect(x, y, stats.radius, stats.color);
+
+        return;
+
+    }
+
+    
+
+    if (spellName === 'lightning') {
+
+        const targets = [...units, ...towers].filter(t => t.team !== team && t.hp > 0)
+
+                                            .sort((a, b) => b.hp - a.hp) 
+
+                                            .slice(0, stats.count);
+
+        
+
+        targets.forEach(t => {
+
+            t.hp -= stats.dmg;
+
+            createHitEffect(t.x, t.y, 20);
+
+            createSpellEffect(t.x, t.y, 5, stats.color, true); 
+
+            
+
+            if (t.hp <= 0) {
+
+                t.dead = true;
+
+                if (t.id) checkWin(t);
+
+            }
+
+        });
+
+        return; 
+
+    }
+
+    
+
+    if (stats.isDPS) {
+
+        spells.push({
+
+            type: spellName, team: team, x: x, y: y, 
+
+            duration: stats.duration, radius: stats.radius, 
+
+            dps: stats.dps, stats: stats, dead: false
+
+        });
+
+        createSpellEffect(x, y, stats.radius, stats.color);
+
+        return;
+
+    }
+
+    // Feitiços de Dano de Área e Freeze
+
+    [...units, ...towers].forEach(t => {
+
+        if (t.dead) return;
+
+        let dist = Math.hypot(t.x - x, t.y - y);
+
+        
+
+        if (dist <= stats.radius) {
+
+            if (spellName === 'fireball' || spellName === 'arrows' || spellName === 'ice_spell') {
+
+                if (t.team === team) return; 
+
+                
+
+                let damage = stats.dmg;
+
+                if (t.isBuilding) damage /= 2;
+
+                
+
+                t.hp -= damage;
+
+                createHitEffect(t.x, t.y, 10);
+
+                if (t.hp <= 0) { t.dead = true; if (t.id) checkWin(t); }
+
+            } else if (spellName === 'freeze') {
+
+                t.frozen = true;
+
+                t.frozenTimer = stats.duration;
+
+            }
+
+        }
+
+    });
+
+    if (stats.radius) {
+
+        createSpellEffect(x, y, stats.radius, stats.color);
+
+    }
+
+}
+
+function createHitEffect(x, y, count = 5, color = 'white') { 
+
+    for(let i=0; i<count; i++) {
+
+        particles.push({
+
+            x: x, y: y,
+
+            vx: (Math.random() - 0.5) * 4,
+
+            vy: (Math.random() - 0.5) * 4,
+
+            life: 20, size: Math.random() * 3 + 1,
+
+            color: color
+
+        });
+
+    }
+
+}
+
+function createSpellEffect(x, y, radius, color, isLightning = false) {
+
+    if (isLightning) {
+
+        particles.push({
+
+            x: x, y: y,
+
+            vx: 0, vy: 0,
+
+            life: 15, size: 5,
+
+            color: color,
+
+            isSpellArea: true
+
+        });
+
+    } else {
+
+        particles.push({
+
+            x: x, y: y,
+
+            vx: 0, vy: 0,
+
+            life: 30, size: radius,
+
+            color: color,
+
+            isSpellArea: true
+
+        });
+
+    }
+
+}
+
+// --- LÓGICA DO DECK BUILDER ---
+
+function getAvailableCards() {
+
+    const unlockedCards = ALL_AVAILABLE_CARDS_LIST.filter(cardName => {
+
+        const stats = UNIT_TYPES[cardName];
+
+        return stats && stats.arena <= currentArena;
+
+    });
+
+    return unlockedCards;
+
+}
+
+function setupDeckBuilder() {
+
+    updateArenaStatus(); 
+
+    const availableCardsContainer = document.getElementById('available-cards-container');
+
+    
+
+    // Limpar e recriar a lista de cartas
+
+    availableCardsContainer.innerHTML = '<div id="available-cards" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 100%;"></div>';
+
+    const list = document.getElementById('available-cards');
+
+    
+
+    getAvailableCards().forEach(cardName => {
+
+        const stats = UNIT_TYPES[cardName];
+
+        const cardDiv = document.createElement('div');
+
+        
+
+        cardDiv.className = 'deck-card';
+
+        cardDiv.dataset.cardName = cardName;
+
+        cardDiv.onclick = () => toggleCardInDeck(cardName); 
+
+        
+
+        cardDiv.innerHTML = `
+
+            <div class="cost">${stats.cost}</div>
+
+            <div class="icon">${stats.icon}</div>
+
+            <div class="name">${stats.name}</div>
+
+        `;
+
+        
+
+        const isLocked = stats.arena > currentArena;
+
+        if (isLocked) {
+
+             const requiredArena = ARENAS.find(a => a.id === stats.arena);
+
+             cardDiv.classList.add('disabled');
+
+             cardDiv.onclick = () => alert(`Esta carta é desbloqueada na Arena ${stats.arena} (${requiredArena.trophyRequirement} Troféus)!`);
+
+        } else if (playerDeckSelection.includes(cardName)) {
+
+            cardDiv.classList.add('selected');
+
+        }
+
+        
+
+        list.appendChild(cardDiv);
+
+    });
+
+    updateDeckBuilderUI();
+
+    
+
+    const startButton = document.getElementById('start-button');
+
+    startButton.onclick = isPreBattleSetup ? startGame : goToHome;
+
+}
+
+function toggleCardInDeck(cardName) {
+
+    const cardDiv = document.querySelector(`#available-cards .deck-card[data-card-name='${cardName}']`);
+
+    if (!cardDiv || cardDiv.classList.contains('disabled')) return; 
+
+    
+
+    const index = playerDeckSelection.indexOf(cardName);
+
+    
+
+    if (index > -1) {
+
+        playerDeckSelection.splice(index, 1);
+
+        cardDiv.classList.remove('selected');
+
+        document.querySelector(`.deck-card[data-card-name='${cardName}']`).classList.remove('selected');
+
+    } else {
+
+        if (playerDeckSelection.length < DECK_SIZE) {
+
+            playerDeckSelection.push(cardName);
+
+            cardDiv.classList.add('selected');
+
+        } else {
+
+            alert(`Você só pode selecionar ${DECK_SIZE} cartas!`);
+
+        }
+
+    }
+
+    updateDeckBuilderUI();
+
+}
+
+function updateDeckBuilderUI() {
+
+    const currentDeckContainer = document.getElementById('current-deck');
+
+    const startButton = document.getElementById('start-button');
+
+    
+
+    const count = playerDeckSelection.length;
+
+    
+
+    // O botão AGORA volta para Home se não for pre-battle, senão inicia o jogo.
+
+    startButton.innerText = isPreBattleSetup 
+
+        ? `COMEÇAR A BATALHA (${count}/${DECK_SIZE})` 
+
+        : `SALVAR DECK (${count}/${DECK_SIZE})`;
+
+    
+
+    startButton.disabled = count !== DECK_SIZE && isPreBattleSetup; // Só desabilita se for para iniciar a batalha.
+
+    
+
+    document.getElementById('deck-count-msg').innerText = 
+
+        count === DECK_SIZE 
+
+        ? "Deck pronto! Pressione o botão abaixo para continuar." 
+
+        : `Selecione mais ${DECK_SIZE - count} cartas.`;
+
+    // Atualiza a visualização do deck atual
+
+    currentDeckContainer.innerHTML = '';
+
+    playerDeckSelection.forEach(cardName => {
+
+        const stats = UNIT_TYPES[cardName];
+
+        const cardDiv = document.createElement('div');
+
+        cardDiv.className = 'deck-card selected'; 
+
+        cardDiv.style.width = '60px';
+
+        cardDiv.style.height = '85px';
+
+        cardDiv.style.pointerEvents = 'none';
+
+        cardDiv.style.boxShadow = '0 3px 0 #005f5f'; 
+
+        
+
+        cardDiv.innerHTML = `
+
+            <div class="cost" style="width: 20px; height: 20px; font-size: 12px;">${stats.cost}</div>
+
+            <div class="icon" style="font-size: 25px;">${stats.icon}</div>
+
+        `;
+
+        currentDeckContainer.appendChild(cardDiv);
+
+    });
+
+}
+
+// --- CHAMADA DE INICIALIZAÇÃO CRÍTICA (CORREÇÃO DE JSBIN) ---
+
+function initGame() {
+
+    try {
+
+        resize(); 
+
+        if (playerDeckSelection.length === 0) {
+
+            playerDeckSelection = ['knight', 'archer', 'skeleton', 'minipekka', 'fireball', 'giant', 'arrows', 'wizard'];
+
+        }
+
+        goToHome(); 
+
+    } catch (error) {
+
+         console.error("Erro na inicialização principal:", error);
+
+         document.getElementById('game-container').innerHTML = '<h1 style="color:red; text-align:center;">ERRO CRÍTICO NO JAVASCRIPT</h1><p style="color:white; text-align:center;">Tente recarregar a página do JsBin.</p>';
+
+    }
+
+}
+
+initGame(); 
+
+document.addEventListener('DOMContentLoaded', initGame);
+
+</script>
+
+</body>
+
+</html>
